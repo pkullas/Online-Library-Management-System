@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eff6ff" id="theme-color-meta">
+  <title>Online Library Management</title>
+  <script src="src/theme-init.js"></script>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">B</div>
+        <div>
+          <div class="brand-name">Online Library Management</div>
+          <div class="brand-subtitle">A simpler way to manage your library</div>
+        </div>
+      </div>
+      <nav role="tablist" aria-label="Library sections">
+        <button class="nav-button" role="tab" aria-selected="true" data-page="dashboard">Dashboard</button>
+        <button class="nav-button" role="tab" aria-selected="false" data-page="books">Books</button>
+        <button class="nav-button" role="tab" aria-selected="false" data-page="members">Members</button>
+        <button class="nav-button" role="tab" aria-selected="false" data-page="borrow">Borrow Book</button>
+        <button class="nav-button" role="tab" aria-selected="false" data-page="returns">Return Book</button>
+        <button class="nav-button" role="tab" aria-selected="false" data-page="history">Member History</button>
+        <button class="nav-button" role="tab" aria-selected="false" data-page="overdue">Overdue Records</button>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">
+          <span id="theme-icon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+    <section class="page" id="page-dashboard" role="tabpanel">
+      <div class="page-heading">
+        <h1>Library dashboard</h1>
+        <p>Here’s a quick overview of what’s happening in your library.</p>
+      </div>
+      <div class="stats">
+        <article class="stat-card"><span class="stat-icon" aria-hidden="true">▤</span><div class="stat-label">Total books</div><div class="stat-value" id="stat-books">0</div></article>
+        <article class="stat-card"><span class="stat-icon" aria-hidden="true">♙</span><div class="stat-label">Total members</div><div class="stat-value" id="stat-members">0</div></article>
+        <article class="stat-card"><span class="stat-icon" aria-hidden="true">↗</span><div class="stat-label">Currently borrowed</div><div class="stat-value" id="stat-borrowed">0</div></article>
+        <article class="stat-card"><span class="stat-icon" aria-hidden="true">◷</span><div class="stat-label">Overdue books</div><div class="stat-value" id="stat-overdue">0</div></article>
+      </div>
+      <div class="panel">
+        <div class="panel-heading">
+          <div><h2>Welcome to your library</h2><p>Add books and members, then keep borrowing and returns up to date.</p></div>
+        </div>
+        <button type="button" class="primary-button" data-go="books">Manage your books</button>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-books" role="tabpanel">
+      <div class="page-heading"><h1>Books</h1><p>Add titles to your catalog and keep track of available copies.</p></div>
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Add a book</h2><p>Enter the book details below.</p></div></div>
+        <form id="book-form" class="form-grid">
+          <div class="field"><label for="book-title">Title</label><input id="book-title" name="title" required maxlength="120" placeholder="e.g. The Great Gatsby"></div>
+          <div class="field"><label for="book-author">Author</label><input id="book-author" name="author" required maxlength="100" placeholder="e.g. F. Scott Fitzgerald"></div>
+          <div class="field"><label for="book-category">Category</label><input id="book-category" name="category" required maxlength="60" placeholder="e.g. Fiction"></div>
+          <div class="field"><label for="book-quantity">Quantity</label><input id="book-quantity" name="quantity" type="number" min="1" step="1" required placeholder="e.g. 5"></div>
+          <button type="submit" class="primary-button">Add book</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Book catalog</h2><p id="book-count">0 books in your library</p></div></div>
+        <div class="table-tools"><input id="book-search" class="search-input" type="search" aria-label="Search books" placeholder="Search title, author, or category"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Available</th><th>Action</th></tr></thead>
+          <tbody id="books-table"></tbody>
+        </table></div>
+      </div>
+      <dialog id="edit-book-dialog" class="edit-dialog" aria-labelledby="edit-book-heading">
+        <form id="edit-book-form">
+          <div class="panel-heading">
+            <div><h2 id="edit-book-heading">Edit book</h2><p id="edit-book-title"></p></div>
+          </div>
+          <input type="hidden" name="bookId">
+          <div class="field"><label for="edit-book-author">Author</label><input id="edit-book-author" name="author" required maxlength="100"></div>
+          <div class="field"><label for="edit-book-category">Category</label><input id="edit-book-category" name="category" required maxlength="60"></div>
+          <div class="field"><label for="edit-book-quantity">Total copies</label><input id="edit-book-quantity" name="quantity" type="number" min="1" step="1" required></div>
+          <p class="helper-text">Changing the total updates the number of available copies. Copies currently on loan cannot be removed.</p>
+          <div class="dialog-actions">
+            <button type="button" class="secondary-button" id="cancel-book-edit">Cancel</button>
+            <button type="submit" class="primary-button">Save changes</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <section class="page hidden" id="page-members" role="tabpanel">
+      <div class="page-heading"><h1>Members</h1><p>Keep member contact details in one easy-to-find place.</p></div>
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Add a member</h2><p>All fields are required.</p></div></div>
+        <form id="member-form" class="form-grid member-grid">
+          <div class="field"><label for="member-name">Name</label><input id="member-name" name="name" required maxlength="100" placeholder="e.g. Alex Morgan"></div>
+          <div class="field"><label for="member-college-id">College ID</label><input id="member-college-id" name="collegeId" required maxlength="100" placeholder="e.g. CS2026001"></div>
+          <div class="field"><label for="member-phone">Phone</label><input id="member-phone" name="phone" type="tel" required maxlength="30" placeholder="e.g. 555-0101"></div>
+          <button type="submit" class="primary-button">Add member</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Member directory</h2><p id="member-count">0 members</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>College ID</th><th>Phone</th><th>Action</th></tr></thead>
+          <tbody id="members-table"></tbody>
+        </table></div>
+      </div>
+      <dialog id="edit-member-dialog" class="edit-dialog" aria-labelledby="edit-member-heading">
+        <form id="edit-member-form">
+          <div class="panel-heading">
+            <div><h2 id="edit-member-heading">Edit member</h2><p id="edit-member-heading-name"></p></div>
+          </div>
+          <input type="hidden" name="memberId">
+          <div class="field"><label for="edit-member-full-name">Name</label><input id="edit-member-full-name" name="name" required maxlength="100"></div>
+          <div class="field"><label for="edit-member-college-id">College ID</label><input id="edit-member-college-id" name="collegeId" required maxlength="100"></div>
+          <div class="field"><label for="edit-member-phone">Phone</label><input id="edit-member-phone" name="phone" type="tel" required maxlength="30"></div>
+          <div class="dialog-actions">
+            <button type="button" class="secondary-button" id="cancel-member-edit">Cancel</button>
+            <button type="submit" class="primary-button">Save changes</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <section class="page hidden" id="page-borrow" role="tabpanel">
+      <div class="page-heading"><h1>Borrow a book</h1><p>Choose a member and available book to create a borrowing record.</p></div>
+      <div class="panel">
+        <div class="panel-heading"><div><h2>New borrowing</h2><p>Books are due 14 days after the borrow date.</p></div></div>
+        <form id="borrow-form" class="form-grid borrow-grid">
+          <div class="field"><label for="borrow-member">Member</label><select id="borrow-member" name="memberId" required><option value="">Choose a member</option></select></div>
+          <div class="field"><label for="borrow-book">Book</label><select id="borrow-book" name="bookId" required><option value="">Choose a book</option></select></div>
+          <div class="field"><label for="borrow-date">Borrow date</label><input id="borrow-date" name="borrowDate" type="date" required></div>
+          <div class="field"><label for="due-date">Due date</label><input id="due-date" type="date" readonly aria-label="Due date (14 days after borrow date)"></div>
+          <p class="helper-text" id="borrow-help">Add a member and a book with available copies before recording a borrowing.</p>
+          <button type="submit" class="primary-button">Confirm borrow</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-returns" role="tabpanel">
+      <div class="page-heading"><h1>Return book</h1><p>Review active loans and mark books as returned.</p></div>
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Currently borrowed</h2><p>Returning a book makes its copy available again.</p></div></div>
+        <div class="table-tools"><input id="loan-search" class="search-input" type="search" aria-label="Search borrowed books" placeholder="Search book, member, or phone"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Book</th><th>Member</th><th>Phone</th><th>Borrowed</th><th>Due date</th><th>Action</th></tr></thead>
+          <tbody id="loans-table"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-history" role="tabpanel">
+      <div class="page-heading"><h1>Member history</h1><p>See which books each member borrowed and when they were returned.</p></div>
+      <div class="panel">
+        <div class="panel-heading"><div><h2>All borrowing records</h2><p>Search by book, member, or phone number.</p></div></div>
+        <div class="table-tools"><input id="history-search" class="search-input" type="search" aria-label="Search member history" placeholder="Search book, member, or phone"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Book</th><th>Member</th><th>Phone</th><th>Borrowed</th><th>Due date</th><th>Returned</th><th>Status</th></tr></thead>
+          <tbody id="history-table"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-overdue" role="tabpanel">
+      <div class="page-heading"><h1>Overdue records</h1><p>Books past their due date. The late fee is ₹5 per day.</p></div>
+      <div class="panel">
+        <div class="panel-heading"><div><h2>Needs attention</h2><p id="overdue-count">No overdue books</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Book</th><th>Member</th><th>Due date</th><th>Days overdue</th><th>Penalty due</th></tr></thead>
+          <tbody id="overdue-table"></tbody>
+        </table></div>
+      </div>
+    </section>
+  </main>
+  <script src="src/app.js"></script>
+</body>
+</html>
